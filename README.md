@@ -6,11 +6,12 @@
 
 A lossless PNG recompressor for 1280×720 screenshots. For each image it picks the smallest exact
 representation (palette when the image holds at most 256 colours, grey / grey+alpha / RGB / RGBA
-otherwise, a tRNS key when one transparent value allows it), chooses each row's PNG filter by brute
-force (every filter deflated after the 32 KiB of already-written filtered data), and writes the result
-with an optimal-parse deflate: LZ77 matches from hash chains, a shortest-path parse under iterated
-length-limited Huffman costs, and deflate block splitting chosen by a shortest path over segment
-statistics. Every output is decoded back and compared pixel by pixel before it is written.
+otherwise, a tRNS key when one transparent value allows it), chooses each row's PNG filter by a cheap
+per-row heuristic (zeroth-order entropy and signed-sum, screened by zlib level 6 over every form), and
+writes the winning data with zlib level 9 under both the default and filtered strategies, keeping the
+smaller stream. The work per image is a fixed handful of linear passes and deflates, so a set of eight
+finishes well inside the 60-second wall on one CPU. Every output is decoded back and compared pixel
+by pixel before it is written.
 
 ## Run it
 
